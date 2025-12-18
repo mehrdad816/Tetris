@@ -1,0 +1,86 @@
+<!--
+CodePen setup (HTML panel):
+- Paste this entire HTML into the HTML panel.
+- Paste the contents of style.css into the CSS panel.
+- Paste the contents of game.js into the JS panel (set JS to Babel or plain ES6).
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Modular Tetris Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="tetris-root">
+    <header class="tetris-header">
+      <h1 class="tetris-title">TETRIS</h1>
+      <button id="btn-main-action" class="btn btn-primary">Start</button>
+    </header>
+
+    <main class="tetris-main">
+      <section class="tetris-panel tetris-panel-main">
+        <div class="tetris-status-overlay" id="status-overlay">
+          <div class="status-content" id="status-content">
+            <!-- Filled dynamically: Start / Pause / Game Over -->
+          </div>
+        </div>
+
+        <canvas id="game-canvas" width="300" height="600" aria-label="Tetris game board"></canvas>
+      </section>
+
+      <aside class="tetris-panel tetris-panel-side">
+        <div class="info-block">
+          <h2 class="info-title">Stats</h2>
+          <div class="info-row">
+            <span>Score</span>
+            <span id="score-value">0</span>
+          </div>
+          <div class="info-row">
+            <span>High Score</span>
+            <span id="highscore-value">0</span>
+          </div>
+          <div class="info-row">
+            <span>Level</span>
+            <span id="level-value">1</span>
+          </div>
+          <div class="info-row">
+            <span>Lines</span>
+            <span id="lines-value">0</span>
+          </div>
+        </div>
+
+        <div class="info-block">
+          <h2 class="info-title">Next</h2>
+          <canvas id="next-canvas" width="120" height="120" aria-label="Next piece preview"></canvas>
+        </div>
+
+        <div class="info-block controls-block">
+          <h2 class="info-title">Controls</h2>
+          <ul class="controls-list">
+            <li><strong>← / →</strong>: Move</li>
+            <li><strong>↓</strong>: Soft drop</li>
+            <li><strong>Space</strong>: Hard drop</li>
+            <li><strong>↑ / X</strong>: Rotate CW</li>
+            <li><strong>Z</strong>: Rotate CCW</li>
+            <li><strong>P / Esc</strong>: Pause</li>
+          </ul>
+          <p class="controls-note">
+            Mobile: swipe left/right/down, tap to rotate, tap status panel to pause.
+          </p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="tetris-footer">
+      <span>Vanilla JS Tetris &mdash; First Production Version</span>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
+
+
