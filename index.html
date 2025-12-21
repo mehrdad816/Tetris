@@ -52,9 +52,11 @@ CodePen setup (HTML panel):
           </div>
         </div>
 
-        <div class="info-block">
+        <div class="info-block next-placeholder">
           <h2 class="info-title">Next</h2>
-          <canvas id="next-canvas" width="120" height="120" aria-label="Next piece preview"></canvas>
+          <div class="next-placeholder-content">
+            <canvas id="next-canvas" width="120" height="120" aria-label="Next piece preview"></canvas>
+          </div>
         </div>
 
         <div class="info-block controls-block">
@@ -72,6 +74,51 @@ CodePen setup (HTML panel):
           </p>
         </div>
       </aside>
+
+      <!-- Fixed Next Piece (for mobile/tablet) -->
+      <div class="next-fixed-wrapper" id="next-fixed-wrapper">
+        <div class="next-fixed-content" id="next-fixed-content">
+          <div class="next-fixed-title">Next</div>
+          <canvas id="next-canvas-fixed" width="120" height="120" aria-label="Next piece preview fixed"></canvas>
+        </div>
+      </div>
+
+      <!-- Mobile/Tablet Controls -->
+      <div class="mobile-controls" id="mobile-controls">
+        <div class="mobile-controls-row">
+          <button class="mobile-btn mobile-btn-rotate" id="btn-rotate" aria-label="Rotate">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 4v6h6M23 20v-6h-6"/>
+              <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+            </svg>
+          </button>
+        </div>
+        <div class="mobile-controls-row">
+          <button class="mobile-btn mobile-btn-left" id="btn-left" aria-label="Move Left">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <button class="mobile-btn mobile-btn-down" id="btn-down" aria-label="Soft Drop">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <button class="mobile-btn mobile-btn-right" id="btn-right" aria-label="Move Right">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </div>
+        <div class="mobile-controls-row">
+          <button class="mobile-btn mobile-btn-hard-drop" id="btn-hard-drop" aria-label="Hard Drop">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+              <polyline points="6 15 12 21 18 15"/>
+            </svg>
+          </button>
+        </div>
+      </div>
     </main>
 
     <footer class="tetris-footer">

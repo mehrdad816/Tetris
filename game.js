@@ -558,6 +558,11 @@ CodePen setup (JS panel):
       this.ctx = canvas.getContext("2d");
       this.nextCanvas = nextCanvas;
       this.nextCtx = nextCanvas.getContext("2d");
+      
+      // Fixed next canvas for mobile/tablet
+      const nextCanvasFixed = document.getElementById("next-canvas-fixed");
+      this.nextCanvasFixed = nextCanvasFixed;
+      this.nextCtxFixed = nextCanvasFixed ? nextCanvasFixed.getContext("2d") : null;
 
       this.bgGradient = null;
       this._initCanvasScaling();
@@ -735,15 +740,26 @@ CodePen setup (JS panel):
     }
 
     _drawNext() {
-      const ctx = this.nextCtx;
-      const { width, height } = this.nextCanvas;
+      // Draw to main next canvas (desktop sidebar)
+      this._drawNextToCanvas(this.nextCtx, this.nextCanvas);
+      
+      // Draw to fixed next canvas (mobile/tablet)
+      if (this.nextCtxFixed && this.nextCanvasFixed) {
+        this._drawNextToCanvas(this.nextCtxFixed, this.nextCanvasFixed);
+      }
+    }
+
+    _drawNextToCanvas(ctx, canvas) {
+      const { width, height } = canvas;
       ctx.clearRect(0, 0, width, height);
 
       const next = this.game.next;
       if (!next) return;
 
       const size = next.matrix.length;
-      const cell = 20;
+      // Adjust cell size based on canvas dimensions
+      const maxCell = Math.min(width, height) / (size + 1);
+      const cell = Math.min(20, maxCell);
       const total = size * cell;
       const offsetX = (width - total) / 2;
       const offsetY = (height - total) / 2;
@@ -802,6 +818,9 @@ CodePen setup (JS panel):
 
       // Touch (swipes + tap)
       this._setupTouchControls();
+
+      // Mobile/Tablet button controls
+      this._setupMobileButtons();
     }
 
     _onMainButton() {
@@ -944,6 +963,138 @@ CodePen setup (JS panel):
       });
     }
 
+    _setupMobileButtons() {
+      const btnLeft = document.getElementById("btn-left");
+      const btnRight = document.getElementById("btn-right");
+      const btnDown = document.getElementById("btn-down");
+      const btnRotate = document.getElementById("btn-rotate");
+      const btnHardDrop = document.getElementById("btn-hard-drop");
+
+      if (!btnLeft || !btnRight || !btnDown || !btnRotate || !btnHardDrop) {
+        return; // Buttons not found, skip setup
+      }
+
+      // Prevent default touch behavior and handle clicks
+      [btnLeft, btnRight, btnDown, btnRotate, btnHardDrop].forEach(btn => {
+        btn.addEventListener("touchstart", e => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+        btn.addEventListener("touchend", e => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+      });
+
+      // Left button
+      btnLeft.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (this.game.state === GAME_STATE.RUNNING) {
+          this.game.move(-1, 0);
+        }
+      });
+
+      btnLeft.addEventListener("touchstart", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (this.game.state === GAME_STATE.RUNNING) {
+          this.game.move(-1, 0);
+        }
+      });
+
+      // Right button
+      btnRight.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (this.game.state === GAME_STATE.RUNNING) {
+          this.game.move(1, 0);
+        }
+      });
+
+      btnRight.addEventListener("touchstart", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (this.game.state === GAME_STATE.RUNNING) {
+          this.game.move(1, 0);
+        }
+      });
+
+      // Down button (soft drop)
+      let downInterval = null;
+      const startSoftDrop = () => {
+        if (this.game.state === GAME_STATE.RUNNING) {
+          this.game.softDropStart();
+        }
+      };
+      const stopSoftDrop = () => {
+        if (this.game.softDropActive) {
+          this.game.softDropStop();
+        }
+        if (downInterval) {
+          clearInterval(downInterval);
+          downInterval = null;
+        }
+      };
+
+      btnDown.addEventListener("touchstart", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        startSoftDrop();
+        downInterval = setInterval(() => {
+          if (this.game.state === GAME_STATE.RUNNING) {
+            this.game.move(0, 1);
+          }
+        }, 50);
+      });
+
+      btnDown.addEventListener("touchend", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        stopSoftDrop();
+      });
+
+      btnDown.addEventListener("touchcancel", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        stopSoftDrop();
+      });
+
+      // Rotate button
+      btnRotate.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (this.game.state === GAME_STATE.RUNNING) {
+          this.game.rotate(1);
+        }
+      });
+
+      btnRotate.addEventListener("touchstart", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (this.game.state === GAME_STATE.RUNNING) {
+          this.game.rotate(1);
+        }
+      });
+
+      // Hard drop button
+      btnHardDrop.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (this.game.state === GAME_STATE.RUNNING) {
+          this.game.hardDrop();
+        }
+      });
+
+      btnHardDrop.addEventListener("touchstart", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (this.game.state === GAME_STATE.RUNNING) {
+          this.game.hardDrop();
+        }
+      });
+    }
+
     _updateStatusOverlay() {
       const { overlay, statusContent, mainButton } = this.elements;
       const state = this.game.state;
@@ -1037,6 +1188,37 @@ CodePen setup (JS panel):
     }
 
     requestAnimationFrame(loop);
+
+    // Scroll detection for fixed next piece (mobile/tablet)
+    const nextFixedWrapper = document.getElementById("next-fixed-wrapper");
+    if (nextFixedWrapper) {
+      let scrollTimeout = null;
+      const handleScroll = () => {
+        if (scrollTimeout) {
+          clearTimeout(scrollTimeout);
+        }
+        scrollTimeout = setTimeout(() => {
+          const scrollY = window.scrollY || window.pageYOffset;
+          const wasScrolled = nextFixedWrapper.classList.contains("scrolled");
+          if (scrollY > 100) {
+            if (!wasScrolled) {
+              nextFixedWrapper.classList.add("scrolled");
+              // Trigger re-render after transition for proper sizing
+              setTimeout(() => renderer.render(performance.now()), 350);
+            }
+          } else {
+            if (wasScrolled) {
+              nextFixedWrapper.classList.remove("scrolled");
+              // Trigger re-render after transition for proper sizing
+              setTimeout(() => renderer.render(performance.now()), 350);
+            }
+          }
+        }, 10);
+      };
+
+      window.addEventListener("scroll", handleScroll, { passive: true });
+      handleScroll(); // Initial check
+    }
 
     // TODO(hold-piece): Add "hold" piece mechanic with its own canvas and key binding (e.g., C).
     // TODO(music): Add background music using WebAudio (looped track, volume control).
